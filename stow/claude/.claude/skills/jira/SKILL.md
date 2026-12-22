@@ -46,7 +46,15 @@ If the user's own `!` run also says `unauthorized`, then they really are logged 
 
 Projects are `{{PROJECTS}}`; `{{DEFAULT_PROJECT}}` is the default. See the Projects table in `local.md` for when to use each.
 
-Issue keys match `{{KEY_REGEX}}`. Git branches are named with the bare key, e.g. `{{EXAMPLE_KEY}}`.
+Issue keys match `{{KEY_REGEX}}`.
+
+### Branch Names
+
+Every new branch (including worktree branches) is `<prefix>/<KEY>`, written `<BRANCH>` in the other skills:
+- `bugfix-<KEY>` when the issue type is **Bug**, e.g. `bugfix-{{EXAMPLE_KEY}}`.
+- `feat-<KEY>` for every other type (Story, Task, Spike, …), e.g. `feat-{{EXAMPLE_KEY}}`.
+
+Never create a branch without one of these prefixes. Before creating, look for an existing branch for the key under any name (`git branch -a --list '*<KEY>*'`). If one exists, use it rather than creating a second; if it has no prefix, point that out and ask before renaming it. To get the key back from a branch name, strip the prefix (`feat-`, `bugfix-`) and match `{{KEY_REGEX}}`. Worktree directories use the same name as the branch: `.worktrees/<BRANCH>`, e.g. `.worktrees/feat-{{EXAMPLE_KEY}}`.
 
 The custom field IDs were verified on `{{DEFAULT_PROJECT}}`. Before the first write to any other project in a session, run a `view` on an existing issue there and confirm the same custom fields are present; if they differ, tell the user and omit the missing ones.
 

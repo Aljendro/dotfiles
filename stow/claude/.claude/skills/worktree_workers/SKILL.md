@@ -22,19 +22,20 @@ Fans a set of Jira keys out to isolated worktrees, one agent each, and brings th
    **Workers: <n> issues, <mode>**
    | Key | Summary | Worktree             | Branch | Jira                |
    | --- | ------- | -------------------- | ------ | ------------------- |
-   | <KEY> | <summary> | `.worktrees/<KEY>` | `<KEY>` (new / existing) | <status> → In Dev |
+   | <KEY> | <summary> | `.worktrees/<BRANCH>` | `feat-<KEY>` or `bugfix-<KEY>` (new / existing) | <status> → In Dev |
    ```
 
    Options: **Start all** / **Edit first** / **Stop**. In background mode the approved plans are part of this recap.
 7. **Create the worktrees** from the repo root.
-   - Use `.worktrees/` and verify it is ignored per `using-git-worktrees` (Safety Verification). Use `git worktree` directly rather than a native worktree tool: those manage one worktree for this session, and here the branch must be named `<KEY>` and the worktree must outlive the worker for review.
+   - Use `.worktrees/` and verify it is ignored per `using-git-worktrees` (Safety Verification). Use `git worktree` directly rather than a native worktree tool: those manage one worktree for this session, and here the branch must be named `<BRANCH>` and the worktree must outlive the worker for review.
+   - `<BRANCH>` is `bugfix-<KEY>` if the issue type (read in Step 2) is Bug, else `feat-<KEY>` (see **Branch Names** in the `jira` skill). Never create a worktree branch without the prefix.
    - `git fetch origin`, find the default branch with `git symbolic-ref refs/remotes/origin/HEAD`, then per key:
-     - New branch: `git worktree add .worktrees/<KEY> -b <KEY> origin/<default-branch>`
-     - Existing local or remote branch: `git worktree add .worktrees/<KEY> <KEY>`
-     - If `.worktrees/<KEY>` already exists, reuse it and report its last commit.
+     - New branch: `git worktree add .worktrees/<BRANCH> -b <BRANCH> origin/<default-branch>`
+     - Existing local or remote branch for the key (`git branch -a --list '*<KEY>*'`): `git worktree add .worktrees/<existing-branch> <existing-branch>` (the folder always matches the branch). If it lacks a prefix, flag it in the recap.
+     - If `.worktrees/<BRANCH>` already exists, reuse it and report its last commit.
 8. **Move each issue to In Dev** per **Transitioning Status** in the `jira` skill (skip any already there). Covered by the Step 6 approval. If `acli` is blocked by the sandbox, give the user all the transitions in one block of `! acli jira workitem transition …` lines (see **Sandbox Fallback** in the `jira` skill).
 9. **Launch the workers.**
-   - **tmux:** per key, `TMUX_AGENT_CMD="claude '/jira-start <KEY>'" tmux_agent new <KEY> "$(pwd)/.worktrees/<KEY>"`. The worker runs `jira-start`, which detects the worktree and skips branch setup. If `tmux` fails (e.g. the sandbox blocks the tmux socket), print the commands for the user to run with `!` instead.
+   - **tmux:** per key, `TMUX_AGENT_CMD="claude '/jira-start <KEY>'" tmux_agent new <KEY> "$(pwd)/.worktrees/<BRANCH>"`. The worker runs `jira-start`, which detects the worktree and skips branch setup. If `tmux` fails (e.g. the sandbox blocks the tmux socket), print the commands for the user to run with `!` instead.
    - **Background:** send one `Agent` call per key in a single message (`run_in_background: true`), using the Worker Prompt below.
 10. **Track progress.** tmux: point the user at `tmux_agent pick` / `tmux_agent next`, or run `tmux_agent list`. Background: wait for the completion notifications; never report a worker's result before it arrives.
 
@@ -44,7 +45,7 @@ Fill in and send as-is. It is the worker's only context.
 
 ```
 You are implementing Jira issue <KEY>: <summary>.
-Work only in <absolute path to .worktrees/KEY>, on branch <KEY>. Start with `cd <path>`.
+Work only in <absolute path to .worktrees/BRANCH>, on branch <BRANCH>. Start with `cd <path>`.
 
 Acceptance Criteria:
 <numbered AC>
@@ -55,7 +56,7 @@ Approved plan:
 Rules:
 - Install dependencies first if needed (package.json → npm ci; deps.edn → clj -P).
 - Use test-driven-development: one test per AC, watch it fail, then make it pass.
-- Commit to <KEY> with messages "<KEY>: <imperative summary>". Do not push, open PRs, or touch Jira.
+- Commit to <BRANCH> with messages "<KEY>: <imperative summary>". Do not push, open PRs, or touch Jira.
 - Stay inside the plan. If the plan is wrong or an AC can't be met, stop and report instead of improvising.
 - Tests needing AWS or Playwright e2e can't run here; list them as "run locally".
 
@@ -66,10 +67,10 @@ Report: commits made, each AC as Met / Partly met / Not met with evidence (path:
 
 When workers finish (or the user says "ship the workers"):
 
-1. For each key, show the worker's report (or ask the tmux worker for it) and the diff stat: `git -C .worktrees/<KEY> diff --stat origin/<default-branch>...HEAD`.
+1. For each key, show the worker's report (or ask the tmux worker for it) and the diff stat: `git -C .worktrees/<BRANCH> diff --stat origin/<default-branch>...HEAD`.
 2. Offer a review per key with `requesting-code-review` or `/code-review` run in the worktree. Fixes go back to that key's worker, or get made directly in its worktree.
 3. Hand the ready keys to `jira-ship` **Several Issues**, which checks each from its worktree with `git -C` and shows one recap.
 
 ## Cleanup
 
-After a key's PR is merged, or the user drops it, offer `git worktree remove .worktrees/<KEY>`. If git refuses because of uncommitted changes, show them and ask. Never use `--force` or delete branches without asking. `git worktree prune` clears worktrees whose directories are already gone.
+After a key's PR is merged, or the user drops it, offer `git worktree remove .worktrees/<BRANCH>`. If git refuses because of uncommitted changes, show them and ask. Never use `--force` or delete branches without asking. `git worktree prune` clears worktrees whose directories are already gone.

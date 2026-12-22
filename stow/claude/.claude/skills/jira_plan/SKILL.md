@@ -15,7 +15,7 @@ Turns a plan into a batch of Jira issues: optionally one Epic, and the Stories t
 
 ## Step 2 — Slice
 
-A story is **one PR**: reviewable on its own, mergeable on its own, and leaves the main branch working.
+A story is **one PR**: reviewable on its own, mergeable on its own, and leaves the main branch working. **Each PR must change fewer than 500 lines** (added lines only, tests included; deletions and lockfiles don't count — see **Size limit** in `jira-ship`). Estimate each story's size; any story likely to reach 500 lines splits into two.
 
 - Group plan tasks into stories. Small tasks (setup, config, one helper) fold into the story that first needs them. A task too big for one review splits into two stories along its Produces boundary.
 - Aim for 2–8 stories. More than that usually means the plan should be split into separate epics; say so.

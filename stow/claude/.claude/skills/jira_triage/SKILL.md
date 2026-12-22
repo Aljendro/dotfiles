@@ -17,7 +17,7 @@ Pick the mode from the request. If unclear, use **Standup**.
 
 1. Search `assignee = currentUser() AND updated >= -1d` (use `-3d` on Mondays to cover the weekend) with `--fields "key,summary,status,updated"`.
 2. Search my open issues (`statusCategory != Done AND status != Removed`).
-3. In the current repo, list recent commits by the user on branches named like keys: `git log --all --author="$(git config user.email)" --since="1 day ago" --format="%h %s %D"`, then read the keys from branch names and commit subjects.
+3. In the current repo, list recent commits by the user on branches named like keys: `git log --all --author="$(git config user.email)" --since="1 day ago" --format="%h %s %D"`, then read the keys from branch names (strip the `feat-` or `bugfix-` prefix) and commit subjects.
 4. Run `pr-triage`'s `queue` and `mine` with `--key-regex` set to `KEY_REGEX`. Skip this step if `gh` is not authenticated, and say so.
 5. Output:
 
@@ -42,7 +42,7 @@ Only list what the data shows. Do not invent progress; if an issue was updated b
 
 Open issues assigned to the user, grouped by status in Status Flow order. Flag:
 - `In Dev` with no matching local branch.
-- Local branches matching `{{KEY_REGEX}}` whose issue is `Done` or `Removed` (cleanup candidates — list them, do not delete).
+- Local branches (`feat-<KEY>`, `bugfix-<KEY>`, or older bare `<KEY>`) whose issue is `Done` or `Removed` (cleanup candidates — list them, do not delete).
 
 ### Sprint
 
