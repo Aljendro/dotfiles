@@ -10,7 +10,7 @@ source ~/.zshrc_local
 # VM specific variables
 source ~/.zshrc_vm_local
 
-export -U PATH="$DOTFILES_DIR/bin:$PNPM_HOME:$NVM_DIR/versions/node/v24.5.0/bin:$HOME/.cargo/bin:/usr/local/go/bin:$PATH:$HOME/.local/bin"
+export -U PATH="$DOTFILES_DIR/bin:$PNPM_HOME:$NVM_DIR/versions/node/v24.24.0/bin:$HOME/.cargo/bin:/usr/local/go/bin:$PATH:$HOME/.local/bin"
 
 export LANG=en_US.UTF-8
 export EDITOR=nvim
