@@ -46,7 +46,7 @@
          [:> ink/Text {:color "gray"} sep]]
         (if (empty? remotes)
           [:> ink/Box {:paddingX 3 :marginTop 1}
-           [:> ink/Text {:color "gray"} "No remotes. Press 'n' to create one."]]
+           [:> ink/Text {:color "gray"} "No remotes. Create VMs with `t vm_init`."]]
           (into [:> ink/Box {:flexDirection "column"}]
                 (map-indexed
                  (fn [i a] ^{:key (:id a)} [components-common/RemoteRow a (= i selected)])
@@ -83,9 +83,7 @@
       (= input "q") (js/process.exit 0)
 
       (= input "n")
-      (do (reset! state/create-state {:step :branch :branch "" :remote-type :local
-                                      :remote-type-idx 0 :remote-name "dev"})
-          (swap! state/app-state assoc :view :create :error nil))
+      (components-create-wizard/open!)
 
       (.-upArrow key)
       (swap! state/app-state update :selected #(max 0 (dec %)))

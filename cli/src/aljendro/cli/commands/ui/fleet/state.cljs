@@ -41,12 +41,14 @@
            :error    nil
            :log      []}))
 
+(def initial-create-state
+  {:step       :branch  ; :branch :target :confirm
+   :branch     ""
+   :targets    nil      ; nil while loading, else [{:remote-type :remote-name}]
+   :target-idx 0})
+
 (defonce create-state
-  (r/atom {:step            :branch  ; :branch :remote-type :remote-name :confirm
-           :branch          ""
-           :remote-type     :local
-           :remote-type-idx 0
-           :remote-name     "dev"}))
+  (r/atom initial-create-state))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;;;;;;;;;;;;;;;;;;; Persistence ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

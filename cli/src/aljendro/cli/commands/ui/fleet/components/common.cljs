@@ -68,5 +68,3 @@
             (< mins 60) (str mins "m ago")
             :else       (str (js/Math.floor (/ mins 60)) "h ago")))))
 
-(def remote-types [:local :lima :digitalocean])
-

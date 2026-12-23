@@ -1,12 +1,12 @@
 (ns aljendro.cli.commands.ui.fleet.remote
   (:require
    [aljendro.cli.commands.ui.fleet.protocols.remote :as protocols-remote]
-   [aljendro.cli.commands.ui.fleet.remotes.digitalocean :as remotes-digitalocean]
-   [aljendro.cli.commands.ui.fleet.remotes.lima :as remotes-lima]
    [aljendro.cli.commands.ui.fleet.remotes.local :as remotes-local]
+   [aljendro.cli.commands.ui.fleet.remotes.vm :as remotes-vm]
    [aljendro.cli.commands.ui.fleet.state :as state]
    [aljendro.cli.commands.ui.fleet.tmux :as tmux]
    [aljendro.cli.commands.ui.fleet.worktree :as worktree]
+   [aljendro.cli.commands.vm-init.vms :as vms]
    ;
    ))
 
@@ -15,12 +15,20 @@
         remote-type (keyword remote-type)
         status (if (keyword? status) status (keyword (or status "stopped")))]
     (case remote-type
-      :local        (remotes-local/->LocalRemote id branch remote-type remote-name status last-sync)
-      :lima         (remotes-lima/->LimaRemote id branch remote-type remote-name status last-sync)
-      :digitalocean (remotes-digitalocean/->DigitalOceanRemote id branch remote-type remote-name status last-sync)
+      :local                (remotes-local/->LocalRemote id branch remote-type remote-name status last-sync)
+      (:lima :digitalocean) (remotes-vm/->VmRemote id branch remote-type remote-name status last-sync)
       nil)))
 
 (defn gen-id [] (str "a" (mod (.now js/Date) 99999)))
+
+(def local-target {:remote-type :local :remote-name "local"})
+
+(defn available-targets
+  "Promise of selectable targets for a new remote: local plus every running VM
+   from `t vm_init`. VMs are shared; any number of remotes may use the same one."
+  []
+  (-> (vms/list-vms)
+      (.then #(into [local-target] %))))
 
 (defn update-remote! [id f]
   (swap! state/app-state update :remotes (fn [remotes] (mapv #(if (= (:id %) id) (f %) %) remotes))))
@@ -28,9 +36,7 @@
 (defn start-remote! [remote]
   (-> (tmux/ensure-session!)
       (.then #(worktree/create-worktree! (:branch remote)))
-      (.then #(protocols-remote/start! remote))
       (.then #(protocols-remote/rsync-to! remote))
-      (.then #(protocols-remote/provision! remote))
       (.then #(tmux/new-window! (:id remote)))
       (.then #(protocols-remote/enter! remote))
       (.then #(update-remote! (:id remote) (fn [r] (assoc r :status :running))))
@@ -72,4 +78,3 @@
 (defn attach-remote! [remote]
   (-> (tmux/switch-to-window! (:id remote))
       (.catch (fn [err] (state/set-error! (str "Attach failed: " err))))))
-

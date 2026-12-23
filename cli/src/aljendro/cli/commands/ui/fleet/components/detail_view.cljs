@@ -13,7 +13,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defn DetailView [remote cols]
-  (let [{:keys [branch remote-type status last-sync lima-name digitalocean-name]} remote
+  (let [{:keys [branch remote-type remote-name status last-sync]} remote
         sep (apply str (repeat (- cols 10) "─"))]
     [:> ink/Box {:flexDirection "column" :paddingX 1}
      [:> ink/Box {:marginBottom 1}
@@ -31,14 +31,10 @@
       [:> ink/Box {:flexDirection "row"}
        [:> ink/Text {:color "gray"} (components-common/pad-right "Worktree" 10)]
        [:> ink/Text {:color "gray"} (worktree/worktree-path branch)]]
-      (when lima-name
+      (when (not= remote-type :local)
         [:> ink/Box {:flexDirection "row"}
-         [:> ink/Text {:color "gray"} (components-common/pad-right "VM name" 10)]
-         [:> ink/Text {:color "white"} lima-name]])
-      (when digitalocean-name
-        [:> ink/Box {:flexDirection "row"}
-         [:> ink/Text {:color "gray"} (components-common/pad-right "Droplet" 10)]
-         [:> ink/Text {:color "white"} digitalocean-name]])
+         [:> ink/Text {:color "gray"} (components-common/pad-right "VM" 10)]
+         [:> ink/Text {:color "white"} remote-name]])
       [:> ink/Box {:flexDirection "row"}
        [:> ink/Text {:color "gray"} (components-common/pad-right "Synced" 10)]
        [:> ink/Text {:color "white"} (or (components-common/time-ago last-sync) "never")]]]

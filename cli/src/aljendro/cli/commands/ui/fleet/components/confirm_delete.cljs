@@ -24,7 +24,9 @@
        [:> ink/Text {:color "gray"} "Type:    "]
        [:> ink/Text {:color (components-common/remote-type-color remote-type)} (name remote-type)]]]
      [:> ink/Text {:color "gray" :marginTop 1}
-      "This will kill the tmux window and remove the worktree."]
+      (if (= remote-type :local)
+        "This will kill the tmux window."
+        "This will kill the tmux window and remove the synced copy on the VM.")]
      [:> ink/Box {:marginTop 1}
       [:> ink/Text {:color "gray"} "Enter confirm · Esc cancel"]]]))
 

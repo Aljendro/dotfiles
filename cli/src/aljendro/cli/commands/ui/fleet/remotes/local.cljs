@@ -12,10 +12,7 @@
 
 (defrecord LocalRemote [id branch remote-type remote-name status last-sync]
   protocols-remote/Remote
-  (start!         [_this] (js/Promise.resolve))
-  (provision!     [_this] (js/Promise.resolve))
   (enter!         [_this] (tmux/send-keys! id (str "cd " (worktree/worktree-path branch))))
   (delete!        [_this] (js/Promise.resolve))
   (rsync-to!      [_this] (js/Promise.resolve))
   (rsync-from!    [_this] (js/Promise.resolve)))
-

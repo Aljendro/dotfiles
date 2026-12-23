@@ -8,11 +8,36 @@
    ))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;;;;;;;;;;;;;;;;;;;;;;; Component ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;; Lifecycle ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+(defn open!
+  "Reset the wizard, switch to it, and load the selectable VMs in the background."
+  []
+  (reset! state/create-state state/initial-create-state)
+  (swap! state/app-state assoc :view :create :error nil)
+  (-> (remote/available-targets)
+      (.then #(swap! state/create-state assoc :targets % :target-idx 0))
+      (.catch (fn [err]
+                (swap! state/create-state assoc :targets [remote/local-target] :target-idx 0)
+                (state/set-error! (str "Listing VMs failed: " err))))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;; Component ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defn- TargetRow [{:keys [remote-type remote-name]} selected? active?]
+  [:> ink/Box {:flexDirection "row"}
+   [:> ink/Text {:color (if (and selected? active?) "cyan" "gray")}
+    (if selected? "▶ " "  ")]
+   [:> ink/Text {:color (if selected? "white" "gray")}
+    (components-common/pad-right remote-name 24)]
+   [:> ink/Text {:color (if selected? (components-common/remote-type-color remote-type) "gray")}
+    (name remote-type)]])
+
 (defn CreateWizard []
-  (let [{:keys [step branch remote-type remote-name]} @state/create-state]
+  (let [{:keys [step branch targets target-idx]} @state/create-state
+        vm-count (dec (count targets))]
     [:> ink/Box {:flexDirection "column" :borderStyle "round" :borderColor "cyan"
                  :paddingX 2 :paddingY 1 :width 60}
      [:> ink/Text {:bold true :color "cyan"} "New Remote"]
@@ -20,35 +45,31 @@
      [:> ink/Box {:marginTop 1 :flexDirection "column"}
       ;; Branch
       [:> ink/Box {:flexDirection "row" :marginBottom 1}
-       [:> ink/Text {:color (if (= step :branch) "cyan" "gray")} "Branch:      "]
+       [:> ink/Text {:color (if (= step :branch) "cyan" "gray")} "Branch: "]
        (if (= step :branch)
          [components-common/TextInput {:value branch :placeholder "feature/my-branch"}]
          [:> ink/Text {:color "white"} branch])]
 
-      ;; Remote Type
-      [:> ink/Box {:flexDirection "row" :marginBottom 1}
-       [:> ink/Text {:color (if (= step :env) "cyan" "gray")} "Type: "]
-       (into [:> ink/Box {:flexDirection "row"}]
-             (map (fn [e]
-                    [:> ink/Box {:key (name e) :marginRight 2}
-                     [:> ink/Text {:color (if (= e remote-type) (components-common/remote-type-color e) "gray")}
-                      (str (if (= e remote-type) "◉ " "○ ") (name e))]])
-                  components-common/remote-types))]
-
+      ;; Target VM
       (when (not= step :branch)
-        [:> ink/Box {:flexDirection "row" :marginBottom 1}
-         [:> ink/Text {:color (if (= step :remote-name) "cyan" "gray")} "Name:     "]
-         (if (= step :remote-name)
-           [components-common/TextInput {:value remote-name :placeholder "dev"}]
-           [:> ink/Text {:color "white"} remote-name])])]
+        [:> ink/Box {:flexDirection "column" :marginBottom 1}
+         [:> ink/Text {:color (if (= step :target) "cyan" "gray")} "Target:"]
+         (if (nil? targets)
+           [:> ink/Text {:color "yellow"} "  Loading VMs..."]
+           (into [:> ink/Box {:flexDirection "column"}]
+                 (map-indexed
+                  (fn [i t] ^{:key (str (name (:remote-type t)) "/" (:remote-name t))}
+                    [TargetRow t (= i target-idx) (= step :target)])
+                  targets)))
+         (when (and (some? targets) (zero? vm-count))
+           [:> ink/Text {:color "gray"} "  No VMs running. Create some with `t vm_init`."])])]
 
      [:> ink/Box {:marginTop 1}
       [:> ink/Text {:color "gray"}
        (case step
-         :branch      "Type branch name · Enter to continue · Esc cancel"
-         :remote-type "← → select env · Enter continue · Esc cancel"
-         :remote-name "Type name · Enter continue · Esc cancel"
-         :confirm     "Enter to create · Esc cancel"
+         :branch  "Type branch name · Enter to continue · Esc cancel"
+         :target  "↑ ↓ select VM · Enter continue · Esc cancel"
+         :confirm "Enter to create · Esc cancel"
          "")]]]))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -56,7 +77,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defn handle-input [input key]
-  (let [{:keys [step branch remote-type remote-type-idx remote-name]} @state/create-state]
+  (let [{:keys [step branch targets target-idx]} @state/create-state]
     (cond
       (.-escape key)
       (swap! state/app-state assoc :view :list :error nil)
@@ -65,18 +86,14 @@
       (case step
         :branch
         (when (seq branch)
-          (swap! state/create-state assoc :step :remote-type))
+          (swap! state/create-state assoc :step :target))
 
-        :remote-type
-        (when (some? remote-type)
-          (swap! state/create-state assoc :step :remote-name))
-
-        :remote-name
-        (when (seq remote-name)
+        :target
+        (when (seq targets)
           (swap! state/create-state assoc :step :confirm))
 
         :confirm
-        (let [{:keys [branch remote-type remote-name]} @state/create-state
+        (let [{:keys [remote-type remote-name]} (nth targets target-idx)
               new-remote (remote/create-remote {:id          (remote/gen-id)
                                                 :branch      branch
                                                 :remote-type remote-type
@@ -87,31 +104,20 @@
                                    (-> s
                                        (update :remotes conj new-remote)
                                        (assoc :view :list :error nil))))
-          (reset! state/create-state {:step :branch :branch "" :remote-type :local
-                                      :remote-type-idx 0 :remote-name "dev"})
+          (reset! state/create-state state/initial-create-state)
           (remote/start-remote! new-remote))
         nil)
 
-      ;; Remote type selection with arrows
-      (and (= step :remote-type) (.-leftArrow key))
-      (let [i (mod (dec remote-type-idx) (count components-common/remote-types))]
-        (swap! state/create-state assoc :remote-type (nth components-common/remote-types i) :remote-type-idx i))
+      ;; Target selection
+      (and (= step :target) (seq targets) (.-upArrow key))
+      (swap! state/create-state assoc :target-idx (mod (dec target-idx) (count targets)))
 
-      (and (= step :remote-type) (.-rightArrow key))
-      (let [i (mod (inc remote-type-idx) (count components-common/remote-types))]
-        (swap! state/create-state assoc :remote-type (nth components-common/remote-types i) :remote-type-idx i))
+      (and (= step :target) (seq targets) (.-downArrow key))
+      (swap! state/create-state assoc :target-idx (mod (inc target-idx) (count targets)))
 
-      ;; Backspace
-      (or (.-backspace key) (.-delete key))
-      (case step
-        :branch      (swap! state/create-state update :branch      #(subs % 0 (max 0 (dec (count %)))))
-        :remote-name (swap! state/create-state update :remote-name #(subs % 0 (max 0 (dec (count %)))))
-        nil)
+      ;; Branch text entry
+      (and (= step :branch) (or (.-backspace key) (.-delete key)))
+      (swap! state/create-state update :branch #(subs % 0 (max 0 (dec (count %)))))
 
-      ;; Printable chars
-      (and (seq input) (not (.-ctrl key)) (not (.-meta key)))
-      (case step
-        :branch      (swap! state/create-state update :branch      str input)
-        :remote-name (swap! state/create-state update :remote-name str input)
-        nil))))
-
+      (and (= step :branch) (seq input) (not (.-ctrl key)) (not (.-meta key)))
+      (swap! state/create-state update :branch str input))))
