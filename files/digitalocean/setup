@@ -1,8 +1,0 @@
-#!/bin/bash
-
-set -eux -o pipefail
-
-sudo dnf up -y
-sudo dnf install -y ansible git zsh
-
-sudo chsh -s "$(which zsh)" "$(whoami)"
