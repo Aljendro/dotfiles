@@ -46,7 +46,7 @@
          [:> ink/Text {:color "gray"} sep]]
         (if (empty? remotes)
           [:> ink/Box {:paddingX 3 :marginTop 1}
-           [:> ink/Text {:color "gray"} "No remotes. Create VMs with `t vm_init`."]]
+           [:> ink/Text {:color "gray"} "No remotes. Create VMs with `t ui vm`."]]
           (into [:> ink/Box {:flexDirection "column"}]
                 (map-indexed
                  (fn [i a] ^{:key (:id a)} [components-common/RemoteRow a (= i selected)])

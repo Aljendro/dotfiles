@@ -62,7 +62,7 @@
                     [TargetRow t (= i target-idx) (= step :target)])
                   targets)))
          (when (and (some? targets) (zero? vm-count))
-           [:> ink/Text {:color "gray"} "  No VMs running. Create some with `t vm_init`."])])]
+           [:> ink/Text {:color "gray"} "  No VMs running. Create some with `t ui vm`."])])]
 
      [:> ink/Box {:marginTop 1}
       [:> ink/Text {:color "gray"}

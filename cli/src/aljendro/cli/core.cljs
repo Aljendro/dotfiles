@@ -7,7 +7,7 @@
    [aljendro.cli.commands.mfa :as mfa]
    [aljendro.cli.commands.now :as now]
    [aljendro.cli.commands.unix2iso :as unix2iso]
-   [aljendro.cli.commands.vm-init.main :as vm-init]
+   [aljendro.cli.commands.ui.vm.main :as vm]
    ; COMMAND_LIST_REQUIRE_TARGET
    ))
 
@@ -22,8 +22,11 @@
    {:desc "UI-related commands"
     :subcommands
     {"fleet"
-     {:desc "Manage remote instances across worktrees (VMs come from `t vm_init`)"
-      :run  fleet/run}}}
+     {:desc "Manage remote instances across worktrees (VMs come from `t ui vm`)"
+      :run  fleet/run}
+     "vm"
+     {:desc "Create and delete dev- prefixed VMs (lima / digitalocean)"
+      :run  vm/run}}}
 
    "mfa"
    {:desc "Authenticate using MFA device for AWS CLI access"
@@ -36,10 +39,6 @@
    "unix2iso"
    {:desc "Converts 13-digit Unix timestamps in stdin to ISO 8601 format"
     :run  unix2iso/run}
-
-   "vm_init"
-   {:desc "Create and provision VMs"
-    :run  vm-init/run}
 
    ; COMMAND_LIST_TARGET
    })

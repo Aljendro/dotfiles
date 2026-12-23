@@ -1,17 +1,17 @@
-(ns aljendro.cli.commands.vm-init.digitalocean
+(ns aljendro.cli.vms.digitalocean
   (:require
    ["fs" :as fs]
    ["os" :as os]
    ["path" :as path]
    [aljendro.cli.utils.shell :as shell]
-   [aljendro.cli.commands.vm-init.common :as common]
+   [aljendro.cli.vms.common :as common]
    [clojure.string :as str]
    ;
    ))
 
-(declare write-ssh-config!)
+(declare write-ssh-config! delete-ssh-config!)
 
-;; Droplets created by `t vm_init` are tagged so `t ui fleet` can find them
+;; Droplets created by `t ui vm` are tagged so they can be listed later
 (def fleet-tag "fleet")
 
 (defn ssh-host [vm-name]
@@ -46,16 +46,20 @@
       (.then #(shell/exec! (str "doctl compute droplet get " vm-name " --format ID --no-header")))
       (.then #(shell/exec! (str "doctl compute droplet-action reboot " (.trim %) " --wait")))))
 
-(defn list-names
-  "Names of all active droplets tagged for fleet use."
+(defn delete! [vm-name]
+  (-> (shell/exec! (str "doctl compute droplet delete " (js/JSON.stringify vm-name) " --force"))
+      (.then #(delete-ssh-config! vm-name))))
+
+(defn list-all
+  "Promise of [{:name :status :running?}] for every droplet tagged for fleet use."
   []
   (-> (shell/exec! (str "doctl compute droplet list --tag-name " fleet-tag
                         " --format Name,Status --no-header 2>/dev/null"))
       (.then (fn [out]
                (->> (str/split-lines out)
                     (map #(str/split (str/trim %) #"\s+"))
-                    (filter (fn [[n status]] (and (seq n) (= status "active"))))
-                    (mapv first))))
+                    (filter (comp seq first))
+                    (mapv (fn [[n status]] {:name n :status status :running? (= status "active")})))))
       (.catch (fn [_] []))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -80,3 +84,8 @@
                    "  UserKnownHostsFile " (path/join dir "known_hosts") "\n")]
     (.mkdirSync fs dir #js {:recursive true})
     (.writeFileSync fs (ssh-config-path vm-name) entry)))
+
+(defn delete-ssh-config! [vm-name]
+  (let [dir (fleet-dir vm-name)]
+    (when (.existsSync fs dir)
+      (.rmSync fs dir #js {:recursive true :force true}))))

@@ -1,4 +1,4 @@
-(ns aljendro.cli.commands.vm-init.common)
+(ns aljendro.cli.vms.common)
 
 (def dotfiles-install-command-str
   (js/JSON.stringify

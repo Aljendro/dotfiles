@@ -1,8 +1,8 @@
-(ns aljendro.cli.commands.vm-init.lima
+(ns aljendro.cli.vms.lima
   (:require
    ["os" :as os]
    [aljendro.cli.utils.shell :as shell]
-   [aljendro.cli.commands.vm-init.common :as common]
+   [aljendro.cli.vms.common :as common]
    [clojure.string :as str]
    ;
    ))
@@ -35,13 +35,17 @@
                       " " common/dotfiles-install-command-str
                       " && limactl restart " vm-name))))
 
-(defn list-names
-  "Names of all running Lima VMs."
+(defn delete! [vm-name]
+  (-> (shell/exec! (str "limactl stop -f " (js/JSON.stringify vm-name) " 2>/dev/null || true"))
+      (.then #(shell/exec! (str "limactl delete -f " (js/JSON.stringify vm-name))))))
+
+(defn list-all
+  "Promise of [{:name :status :running?}] for every Lima VM."
   []
   (-> (shell/exec! "limactl list --format '{{.Name}} {{.Status}}' 2>/dev/null")
       (.then (fn [out]
                (->> (str/split-lines out)
                     (map #(str/split (str/trim %) #"\s+"))
-                    (filter (fn [[n status]] (and (seq n) (= status "Running"))))
-                    (mapv first))))
+                    (filter (comp seq first))
+                    (mapv (fn [[n status]] {:name n :status status :running? (= status "Running")})))))
       (.catch (fn [_] []))))

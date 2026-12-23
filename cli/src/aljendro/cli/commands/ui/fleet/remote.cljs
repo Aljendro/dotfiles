@@ -6,7 +6,7 @@
    [aljendro.cli.commands.ui.fleet.state :as state]
    [aljendro.cli.commands.ui.fleet.tmux :as tmux]
    [aljendro.cli.commands.ui.fleet.worktree :as worktree]
-   [aljendro.cli.commands.vm-init.vms :as vms]
+   [aljendro.cli.vms.core :as vms]
    ;
    ))
 
@@ -25,7 +25,7 @@
 
 (defn available-targets
   "Promise of selectable targets for a new remote: local plus every running VM
-   from `t vm_init`. VMs are shared; any number of remotes may use the same one."
+   from `t ui vm`. VMs are shared; any number of remotes may use the same one."
   []
   (-> (vms/list-vms)
       (.then #(into [local-target] %))))
