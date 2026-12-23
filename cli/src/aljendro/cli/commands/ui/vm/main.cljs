@@ -3,6 +3,7 @@
    ["ink" :as ink]
    [aljendro.cli.commands.ui.vm.components :as components]
    [aljendro.cli.commands.ui.vm.state :as state]
+   [aljendro.cli.commands.ui.terminal :as terminal]
    [reagent.core :as r]
    ;
    ))
@@ -16,6 +17,5 @@
   [:f> Base])
 
 (defn run [_args]
-  (.write js/process.stdout "\u001b[?1049h\u001b[2J\u001b[H")
-  (ink/render (r/as-element [root]))
+  (terminal/render-fullscreen! (r/as-element [root]))
   (state/refresh!))

@@ -3,6 +3,7 @@
    ["ink" :as ink]
    [aljendro.cli.commands.ui.fleet.components.common :as common]
    [aljendro.cli.commands.ui.vm.state :as state]
+   [aljendro.cli.commands.ui.terminal :as terminal]
    [aljendro.cli.vms.core :as vms]
    [clojure.string :as str]
    ;
@@ -107,8 +108,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defn- quit! []
-  (.write js/process.stdout "\u001b[?1049l")
-  (js/process.exit 0))
+  (terminal/exit!))
 
 (defn- handle-list [input key]
   (let [s     @state/app-state

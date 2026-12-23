@@ -7,6 +7,7 @@
    [aljendro.cli.commands.ui.fleet.components.detail-view :as components-detail-view]
    [aljendro.cli.commands.ui.fleet.remote :as remote]
    [aljendro.cli.commands.ui.fleet.state :as state]
+   [aljendro.cli.commands.ui.terminal :as terminal]
    ;
    ))
 
@@ -80,7 +81,7 @@
   (let [{:keys [remotes selected]} @state/app-state
         total (count remotes)]
     (cond
-      (= input "q") (js/process.exit 0)
+      (= input "q") (terminal/exit!)
 
       (= input "n")
       (components-create-wizard/open!)

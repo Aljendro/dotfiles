@@ -7,6 +7,7 @@
    [aljendro.cli.commands.ui.fleet.components.detail-view :as components-detail-view]
    [aljendro.cli.commands.ui.fleet.remote :as remote]
    [aljendro.cli.commands.ui.fleet.state :as state]
+   [aljendro.cli.commands.ui.terminal :as terminal]
    [reagent.core :as r]
    ;
    ))
@@ -33,6 +34,5 @@
     (js/process.exit 1))
   (state/init-runtime!)
   (state/init-persistence! remote/create-remote)
-  (.write js/process.stdout "\u001b[?1049h\u001b[2J\u001b[H")
-  (ink/render (r/as-element [root])))
+  (terminal/render-fullscreen! (r/as-element [root])))
 
