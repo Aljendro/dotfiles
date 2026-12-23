@@ -2,10 +2,7 @@
   (:require
    [clojure.tools.cli :refer [parse-opts]]
    [aljendro.cli.commands.enter.main :as enter]
-   [aljendro.cli.commands.gen.generator :as generator]
-   [aljendro.cli.commands.gen.start-project :as start-project]
    [aljendro.cli.commands.recipe.main :as recipe]
-   [aljendro.cli.commands.ui.demo :as demo]
    [aljendro.cli.commands.ui.fleet.main :as fleet]
    [aljendro.cli.commands.mfa :as mfa]
    [aljendro.cli.commands.now :as now]
@@ -17,25 +14,13 @@
   {"enter"
    {:desc "Enter tmux project picker, starts a the tmux session after selection"
     :run  enter/run}
-   "gen"
-   {:desc "Generator subcommands"
-    :subcommands
-    {"generator"
-     {:desc "Create a new generator"
-      :run  generator/run}
-     "start_project"
-     {:desc "Create a startup project file"
-      :run  start-project/run}}}
    "recipe"
    {:desc "Execute a recipe automation"
     :run  recipe/run}
    "ui"
    {:desc "UI-related commands"
     :subcommands
-    {"demo"
-     {:desc "Run the demo command"
-      :run  demo/run}
-     "fleet"
+    {"fleet"
      {:desc "Manage remote instances across worktrees"
       :run  fleet/run}}}
 
