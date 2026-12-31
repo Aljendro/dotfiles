@@ -20,9 +20,6 @@ portForwards:
     proto: any
     ignore: true
 
-ssh:
-  forwardX11: true
-
 provision:
   - mode: system
     script: |
