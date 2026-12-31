@@ -1,0 +1,15 @@
+#recipe{:title "Create Monorepo"
+        :description "Recipe to create a monorepo project"
+        :inputs #inputs[[:user {:var "name" :default "monorepo"}]
+                        [:user {:var "description" :default "[description]"}]]
+        :instructions #instructions[[:dir {:filepath "./{{ name }}/apps/"}]
+                                    [:dir {:filepath "./{{ name }}/libs/"}]
+                                    [:dir {:filepath "./{{ name }}/dev/"}]
+                                    [:dir {:filepath "./{{ name }}/docs/"}]
+                                    [:create {:filepath "./{{ name }}/deps.edn"
+                                              :template "<gt>/monorepo/deps.template"
+                                              :options {:mode 0644}}]
+                                    [:create {:filepath "./{{ name }}/start_project.local.sh"
+                                              :template "<gt>/start_project.template"
+                                              :options {:mode 0744}}]
+                                    [:delete {:filepath "/tmp/tmux_identifiers_cache"}]]}
