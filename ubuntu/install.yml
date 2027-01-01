@@ -103,14 +103,13 @@
           - mise
           - openssh-client
           - python3-pip
+          - python3-venv # Mason installs Python tools into venvs
           - rlwrap # used by clj
           - rsync # used by `t ui fleet` to sync worktrees
           - stow
           - tree
           - unzip
           - wget
-          - xauth
-          - xclip
           - zsh
           # Building neovim and tmux
           - autoconf

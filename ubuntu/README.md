@@ -23,13 +23,13 @@ upgrade everything. Existing dotfiles that are in the way are moved to
 
 ## Where packages come from
 
-| Source                   | Packages                                                                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Built from upstream tags | neovim, tmux                                                                                                                                    |
-| mise (latest releases)   | awscli, babashka, bat, clojure, delta, fd, fzf, go, jq, lazygit, pnpm, ripgrep, rust, tree-sitter; node and java versions are set in the config |
-| npm (latest)             | neovim provider, claude-code, corepack                                                                                                          |
-| PPAs                     | git (git-core/ppa), mise (jdxcode/mise; on arm64, which the PPA lacks, the mise.jdx.dev apt repository)                                         |
-| Ubuntu archive           | zsh, stow, clangd, xclip, build dependencies and other base packages                                                                            |
+| Source                   | Packages                                                                                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Built from upstream tags | neovim, tmux                                                                                                                                        |
+| mise (latest releases)   | awscli, babashka, bat, clojure, delta, fd, fzf, gh, go, jq, lazygit, pnpm, ripgrep, rust, tree-sitter; node and java versions are set in the config |
+| npm (latest)             | neovim provider, claude-code, corepack                                                                                                              |
+| PPAs                     | git (git-core/ppa), mise (jdxcode/mise; on arm64, which the PPA lacks, the mise.jdx.dev apt repository)                                             |
+| Ubuntu archive           | zsh, stow, clangd, build dependencies and other base packages                                                                                       |
 
 Edit `stow/mise/.config/mise/config.toml` to change the mise tools.
 
@@ -52,7 +52,7 @@ Older versions are kept, so asking for one again only switches the link.
 
 - `install.yml` - Ansible playbook. Tags: `packages`, `source`, `submodules`,
   `stow`, `nvim`, `shell`, `mise_tools`, `ssh`, `scripts`
-- `bin/` - Linux stand-ins for macOS commands: `pbcopy` (xclip) and `gxargs`
+- `bin/` - Linux stand-ins for macOS commands: `pbcopy` (OSC 52) and `gxargs`
 - `scripts/` - Helpers used by the playbook
 
 All config is linked from the top-level `stow/`, so a change there applies to macOS

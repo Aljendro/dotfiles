@@ -126,3 +126,5 @@ bindkey "\eOQ" toggle_env_line
 # Set up fzf key bindings and fuzzy completion
 source <(fzf --zsh)
 
+# On boot, Lima appends a PATH block to this file unless it finds this marker:
+# Lima BEGIN
