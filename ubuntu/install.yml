@@ -76,18 +76,18 @@
           ansible.builtin.file:
             path: /etc/apt/keyrings
             state: directory
-            mode: "0755"
+            mode: '0755'
 
         - name: Download the mise repository key
           ansible.builtin.get_url:
             url: https://mise.jdx.dev/gpg-key.pub
             dest: /etc/apt/keyrings/mise-archive-keyring.asc
-            mode: "0644"
+            mode: '0644'
 
         - name: Add the mise repository
           ansible.builtin.copy:
             dest: /etc/apt/sources.list.d/mise.list
-            mode: "0644"
+            mode: '0644'
             content: |
               deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.asc] https://mise.jdx.dev/deb stable main
 
@@ -182,12 +182,11 @@
     # Stow ignores these (see .stow-local-ignore) so that macOS never links them
     - name: Link the Ubuntu-only config
       ansible.builtin.file:
-        src: "{{ dotfiles_dir }}/stow/{{ item }}"
-        dest: "{{ home }}/{{ item | basename }}"
+        src: '{{ dotfiles_dir }}/stow/{{ item }}'
+        dest: '{{ home }}/{{ item | basename }}'
         state: link
       loop:
         - git/.gitconfig_ubuntu
-        - zsh/.zshrc_ubuntu
       tags: stow
 
     # The shared .zshrc points TMPDIR here
@@ -200,10 +199,10 @@
 
     - name: Create the local zsh files if missing
       ansible.builtin.copy:
-        dest: "{{ home }}/{{ item }}"
+        dest: '{{ home }}/{{ item }}'
         content: |
           # Machine-specific settings and secrets
-        mode: "0600"
+        mode: '0600'
         force: false
       loop:
         - .zshrc_local

@@ -1,16 +1,20 @@
+export LANG=en_US.UTF-8
+export EDITOR=nvim
+export TMPDIR="$HOME/tempfiles/"
+export RIPGREP_CONFIG_PATH="$HOME/.ripgrep"
+
 case "$OSTYPE" in
 darwin*)
+  export JAVA_HOME="/Library/Java/JavaVirtualMachines/openjdk.jdk/Contents/Home"
+  export HOMEBREW_NO_ANALYTICS=1
+  export PATH="$DOTFILES_DIR/bin:$PATH"
+  typeset -U path
   ;;
 
 linux*)
-  # Read by every zsh, including non-interactive ones (ssh host cmd, tmux popups),
-  # so tools resolve the same way everywhere
-
-  # oh-my-zsh runs compinit itself; stop Ubuntu's /etc/zsh/zshrc from doing it too
-  skip_global_compinit=1
-
-  # ~/.zshenv is a symlink to <dotfiles>/stow/zsh/.zshenv
   export DOTFILES_DIR="${${(%):-%x}:A:h:h:h}"
+  export JAVA_HOME="$HOME/.local/share/mise/installs/java/latest"
+  export PNPM_HOME="$HOME/.local/share/pnpm"
 
   # Only on first entry, so nested shells keep PATH changes made by their parent
   if (( ! ${path[(Ie)$DOTFILES_DIR/ubuntu/bin]} )); then

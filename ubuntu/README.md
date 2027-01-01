@@ -60,7 +60,6 @@ and Ubuntu. Three files there handle the differences:
 
 - `stow/zsh/.zshenv` has a branch per system; the Ubuntu one sets `PATH` and
   `DOTFILES_DIR`
-- `stow/zsh/.zshrc_ubuntu` replaces the macOS paths set in `.zshrc`
 - `stow/git/.gitconfig_ubuntu` sets the git credential helper
 
 Stow ignores the last two (see `.stow-local-ignore`). Only `install.yml` links them,

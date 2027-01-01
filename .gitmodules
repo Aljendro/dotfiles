@@ -3,11 +3,11 @@
 	url = https://github.com/jimeh/tmux-themepack.git
 	shallow = true
 [submodule "stow/zsh/.oh-my-zsh/custom/plugins/zsh-autosuggestions"]
-	path = stow/zsh/.oh-my-zsh/custom/plugins/zsh-autosuggestions
+	path = stow/zsh/.zsh/zsh-autosuggestions
 	url = https://github.com/zsh-users/zsh-autosuggestions.git
 	shallow = true
 [submodule "stow/zsh/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting"]
-	path = stow/zsh/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+	path = stow/zsh/.zsh/zsh-syntax-highlighting
 	url = https://github.com/zsh-users/zsh-syntax-highlighting.git
 	shallow = true
 [submodule "stow/nvimlazy/.config/starter"]

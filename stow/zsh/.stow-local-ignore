@@ -1,2 +1,0 @@
-# Must not be linked on macOS, ubuntu/install.yml links it on Ubuntu
-\.zshrc_ubuntu
