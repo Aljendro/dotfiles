@@ -16,6 +16,12 @@ linux*)
   export DOTFILES_DIR="${${(%):-%x}:A:h:h:h}"
   export JAVA_HOME="$HOME/.local/share/mise/installs/java/latest"
   export PNPM_HOME="$HOME/.local/share/pnpm"
+  if [[ -f "$HOME/Zscaler/Zscaler-AWS.pem" ]]; then
+    export AWS_CA_BUNDLE="$HOME/Zscaler/Zscaler-AWS.pem"
+    export NODE_EXTRA_CA_CERTS="$HOME/Zscaler/Zscaler-AWS.pem"
+    export SSL_CERT_FILE="$HOME/Zscaler/Zscaler-AWS.pem"
+    export REQUESTS_CA_BUNDLE="$HOME/Zscaler/Zscaler-AWS.pem"
+  fi
 
   # Only on first entry, so nested shells keep PATH changes made by their parent
   if (( ! ${path[(Ie)$DOTFILES_DIR/ubuntu/bin]} )); then

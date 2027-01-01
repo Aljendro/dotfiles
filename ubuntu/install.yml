@@ -79,10 +79,9 @@
             mode: '0755'
 
         - name: Download the mise repository key
-          ansible.builtin.get_url:
-            url: https://mise.jdx.dev/gpg-key.pub
-            dest: /etc/apt/keyrings/mise-archive-keyring.asc
-            mode: '0644'
+          ansible.builtin.command:
+            cmd: curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise-archive-keyring.asc
+            creates: /etc/apt/keyrings/mise-archive-keyring.asc
 
         - name: Add the mise repository
           ansible.builtin.copy:
