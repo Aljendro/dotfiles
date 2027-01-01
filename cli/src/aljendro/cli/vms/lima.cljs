@@ -15,7 +15,7 @@
         ca-flag  (when (seq ca-certs)
                    (str " --set '.caCerts.files += [\"" ca-certs "\"]'"))]
     (shell/exec! (str "limactl start --name='" vm-name "' --mount-none"
-                      ca-flag " -y template:fedora 2>/dev/null || true"))))
+                      ca-flag " -y template:ubuntu-26.04 2>/dev/null || true"))))
 
 (defn provision! [vm-name]
   (let [copy-dirs-files (.. js/process -env -FLEET_COPY_DIRS_FILES)

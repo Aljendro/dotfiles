@@ -25,8 +25,15 @@ provision:
     script: |
       #!/bin/bash
       set -eux -o pipefail
-      dnf up -y
-      dnf install -y ansible git zsh
+      # Runs on every boot, and VMs created before the move to Ubuntu use dnf
+      if command -v dnf; then
+        dnf up -y
+        dnf install -y ansible git zsh
+      else
+        export DEBIAN_FRONTEND=noninteractive
+        timeout 300 sh -c 'until apt-get update; do sleep 5; done'
+        apt-get -o DPkg::Lock::Timeout=300 install -y ansible-core git zsh
+      fi
   - mode: user
     script: |
       #!/bin/bash

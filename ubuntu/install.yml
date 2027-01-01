@@ -1,0 +1,304 @@
+---
+# Ubuntu installation playbook. Safe to re-run; re-running also upgrades.
+#
+#   ansible-playbook ubuntu/install.yml        (add -K if sudo needs a password)
+
+- name: Install dotfiles on Ubuntu
+  hosts: localhost
+  connection: local
+  become: false
+
+  vars:
+    dotfiles_dir: '{{ playbook_dir | dirname }}'
+    home: "{{ ansible_facts['env']['HOME'] }}"
+    # "latest" is the newest stable release; any upstream git tag also works
+    neovim_version: latest
+    tmux_version: latest
+
+  pre_tasks:
+    - name: Check that this is Ubuntu 26.04 or later
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'Ubuntu'
+          - ansible_facts['distribution_version'] is version('26.04', '>=')
+        fail_msg: This playbook needs Ubuntu 26.04 or later.
+      tags: always
+
+  tasks:
+    # --- System packages ------------------------------------------------------
+
+    - name: Upgrade all system packages
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+        lock_timeout: 300
+      tags: packages
+
+    - name: Install packages needed to add repositories
+      become: true
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - software-properties-common
+        lock_timeout: 300
+      tags: packages
+
+    - name: Add the git PPA (latest stable git)
+      become: true
+      ansible.builtin.shell:
+        cmd: |
+          ls /etc/apt/sources.list.d/git-core-* >/dev/null 2>&1 && exit 0
+          add-apt-repository -y ppa:git-core/ppa && echo ADDED
+      register: git_ppa
+      changed_when: "'ADDED' in git_ppa.stdout"
+      tags: packages
+
+    - name: Add the mise PPA
+      become: true
+      ansible.builtin.shell:
+        cmd: |
+          ls /etc/apt/sources.list.d/jdxcode-* >/dev/null 2>&1 && exit 0
+          add-apt-repository -y ppa:jdxcode/mise && echo ADDED
+      register: mise_ppa
+      changed_when: "'ADDED' in mise_ppa.stdout"
+      when: ansible_facts['architecture'] == 'x86_64'
+      tags: packages
+
+    # The PPA only publishes amd64 packages, so other architectures (such as Lima
+    # VMs on Apple Silicon) use the project's own apt repository
+    - name: Add the mise apt repository (not amd64)
+      when: ansible_facts['architecture'] != 'x86_64'
+      become: true
+      tags: packages
+      block:
+        - name: Create the apt keyring directory
+          ansible.builtin.file:
+            path: /etc/apt/keyrings
+            state: directory
+            mode: "0755"
+
+        - name: Download the mise repository key
+          ansible.builtin.get_url:
+            url: https://mise.jdx.dev/gpg-key.pub
+            dest: /etc/apt/keyrings/mise-archive-keyring.asc
+            mode: "0644"
+
+        - name: Add the mise repository
+          ansible.builtin.copy:
+            dest: /etc/apt/sources.list.d/mise.list
+            mode: "0644"
+            content: |
+              deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.asc] https://mise.jdx.dev/deb stable main
+
+    - name: Install system packages
+      become: true
+      ansible.builtin.apt:
+        name:
+          - clangd
+          - curl
+          - git
+          - locales
+          - lsof
+          - mise
+          - openssh-client
+          - python3-pip
+          - rlwrap # used by clj
+          - rsync # used by `t ui fleet` to sync worktrees
+          - stow
+          - tree
+          - unzip
+          - wget
+          - xauth
+          - xclip
+          - zsh
+          # Building neovim and tmux
+          - autoconf
+          - automake
+          - bison
+          - build-essential
+          - cmake
+          - gettext
+          - libevent-dev
+          - libncurses-dev
+          - ninja-build
+          - pkg-config
+        state: latest
+        update_cache: true
+        lock_timeout: 300
+      tags: packages
+
+    - name: Generate the en_US.UTF-8 locale
+      become: true
+      ansible.builtin.shell:
+        cmd: |
+          locale -a | grep -qi '^en_US\.utf-\?8$' && exit 0
+          sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+          locale-gen && echo GENERATED
+      register: locale_result
+      changed_when: "'GENERATED' in locale_result.stdout"
+      tags: packages
+
+    # --- Built from source ----------------------------------------------------
+
+    - name: Build neovim and tmux from source
+      become: true
+      ansible.builtin.command:
+        argv:
+          - '{{ dotfiles_dir }}/ubuntu/scripts/build_from_source'
+          - '{{ item.name }}'
+          - '{{ item.version }}'
+      loop:
+        - { name: neovim, version: '{{ neovim_version }}' }
+        - { name: tmux, version: '{{ tmux_version }}' }
+      register: build_result
+      changed_when: "'INSTALLED' in build_result.stdout"
+      tags: source
+
+    # --- Dotfiles -------------------------------------------------------------
+
+    - name: Check out submodules (neovim config, zsh plugins, tmux theme)
+      ansible.builtin.command:
+        cmd: git submodule update --init
+        chdir: '{{ dotfiles_dir }}'
+      register: submodule_result
+      changed_when: "'checked out' in submodule_result.stdout"
+      tags: [submodules, stow]
+
+    - name: Install oh-my-zsh
+      ansible.builtin.git:
+        repo: https://github.com/ohmyzsh/ohmyzsh.git
+        dest: '{{ home }}/.oh-my-zsh'
+        version: master
+        depth: 1
+      tags: stow
+
+    - name: Link dotfiles into the home directory
+      ansible.builtin.command:
+        cmd: '{{ dotfiles_dir }}/ubuntu/scripts/stow_packages'
+      register: stow_result
+      changed_when: "'CHANGED' in stow_result.stdout"
+      tags: stow
+
+    # Stow ignores these (see .stow-local-ignore) so that macOS never links them
+    - name: Link the Ubuntu-only config
+      ansible.builtin.file:
+        src: "{{ dotfiles_dir }}/stow/{{ item }}"
+        dest: "{{ home }}/{{ item | basename }}"
+        state: link
+      loop:
+        - git/.gitconfig_ubuntu
+        - zsh/.zshrc_ubuntu
+      tags: stow
+
+    # The shared .zshrc points TMPDIR here
+    - name: Create ~/tempfiles
+      ansible.builtin.file:
+        path: '{{ home }}/tempfiles'
+        state: directory
+        mode: '0700'
+      tags: stow
+
+    - name: Create the local zsh files if missing
+      ansible.builtin.copy:
+        dest: "{{ home }}/{{ item }}"
+        content: |
+          # Machine-specific settings and secrets
+        mode: "0600"
+        force: false
+      loop:
+        - .zshrc_local
+        - .zshrc_vm_local
+      tags: stow
+
+    - name: Clone friendly-snippets
+      ansible.builtin.git:
+        repo: https://github.com/aljendro/friendly-snippets.git
+        dest: '{{ home }}/.config/nvim-local/friendly-snippets'
+        version: HEAD
+      tags: nvim
+
+    - name: Make zsh the login shell
+      become: true
+      ansible.builtin.user:
+        name: "{{ ansible_facts['user_id'] }}"
+        shell: /usr/bin/zsh
+      tags: shell
+
+    # --- Tools managed by mise (stow/mise) ------------------------------------
+
+    - name: Install and upgrade mise tools
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          before=$(mise ls --installed)
+          mise install --yes
+          mise upgrade --yes
+          [ "$before" = "$(mise ls --installed)" ] || echo CHANGED
+        chdir: '{{ home }}'
+      register: mise_result
+      changed_when: "'CHANGED' in mise_result.stdout"
+      tags: mise_tools
+
+    - name: Install global npm packages
+      ansible.builtin.shell:
+        cmd: |
+          mise exec -- npm install -g neovim@latest @anthropic-ai/claude-code@latest corepack@latest
+          mise reshim
+        chdir: '{{ home }}'
+      register: npm_result
+      changed_when: "'added' in npm_result.stdout"
+      tags: mise_tools
+
+    - name: Install the dependencies of the t CLI
+      ansible.builtin.command:
+        cmd: mise exec -- pnpm install --frozen-lockfile
+        chdir: '{{ dotfiles_dir }}/cli'
+      environment:
+        CI: 'true'
+      register: cli_result
+      changed_when: "'Packages: +' in cli_result.stdout"
+      tags: mise_tools
+
+    - name: Create ~/.local/bin
+      ansible.builtin.file:
+        path: '{{ home }}/.local/bin'
+        state: directory
+        mode: '0755'
+      tags: mise_tools
+
+    - name: Put t on PATH
+      ansible.builtin.file:
+        src: '{{ dotfiles_dir }}/cli/bin/t'
+        dest: '{{ home }}/.local/bin/t'
+        state: link
+      tags: mise_tools
+
+    # --- `t enter` entry for this repo (both files are gitignored) ----------
+
+    - name: Create start_project.local.sh
+      ansible.builtin.copy:
+        dest: '{{ dotfiles_dir }}/start_project.local.sh'
+        mode: '0755'
+        content: |
+          #!/bin/zsh
+
+          session="dotfiles"
+          tmux has-session -t $session 2>/dev/null
+
+          if [ $? != 0 ]; then
+            tmux new -d -t $session
+            tmux rename-window -t $session:1 "Main"
+            tmux send -t $session:1 "nvim README.md" C-m
+          fi
+
+          echo "$session"
+      tags: scripts
+
+    - name: Let fd find start_project.local.sh
+      ansible.builtin.copy:
+        dest: '{{ dotfiles_dir }}/.ignore'
+        mode: '0644'
+        content: |
+          !start_project.local.sh
+      tags: scripts

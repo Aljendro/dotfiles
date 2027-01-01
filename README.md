@@ -10,6 +10,7 @@ intervention as possible.
 
 - Supported
   - MacOS (Latest)
+  - Ubuntu (26.04 or later), see [ubuntu/README.md](ubuntu/README.md)
 
 ## Development Installations
 

@@ -5,6 +5,8 @@ export JAVA_HOME="/Library/Java/JavaVirtualMachines/openjdk.jdk/Contents/Home"
 export PNPM_HOME="$HOME/Library/pnpm"
 export TMPDIR="$HOME/tempfiles/"
 
+[[ -f ~/.zshrc_ubuntu ]] && source ~/.zshrc_ubuntu
+
 # Some local env variables and secrets must live locally (away from VCS)
 source ~/.zshrc_local
 # VM specific variables

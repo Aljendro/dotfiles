@@ -1,0 +1,23 @@
+# Tools that need to be newer than what Ubuntu packages.
+# Upgrade everything with: mise upgrade
+
+[tools]
+# Runtimes
+node = ["24.24.0", "latest"]
+java = "25"
+go = "latest"
+rust = "latest"
+clojure = "latest"
+pnpm = "latest"
+babashka = "latest"
+
+# CLI tools
+awscli = "latest"
+bat = "latest"
+delta = "latest"
+fd = "latest"
+fzf = "latest"
+jq = "latest"
+lazygit = "latest"
+ripgrep = "latest"
+tree-sitter = "latest" # nvim-treesitter compiles its parsers with this

@@ -1,0 +1,2 @@
+# Must not be linked on macOS, ubuntu/install.yml links it on Ubuntu
+\.gitconfig_ubuntu

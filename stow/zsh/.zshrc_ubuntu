@@ -1,0 +1,5 @@
+# Only linked into ~ on Ubuntu. .zshrc sources it when found, right after setting
+# these to their macOS locations
+
+export JAVA_HOME="$HOME/.local/share/mise/installs/java/latest"
+export PNPM_HOME="$HOME/.local/share/pnpm"

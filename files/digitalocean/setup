@@ -1,0 +1,9 @@
+#!/bin/bash
+# User data for droplets created by `t ui vm`. Installs what is needed to run
+# ubuntu/install.yml.
+set -eux -o pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+# Ubuntu's own first-boot apt jobs can hold the lock for a while
+timeout 300 sh -c 'until apt-get update; do sleep 5; done'
+apt-get -o DPkg::Lock::Timeout=300 install -y ansible-core git zsh

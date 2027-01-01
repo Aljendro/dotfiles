@@ -1,0 +1,3 @@
+#!/bin/sh
+# The shared git aliases call GNU xargs by its Homebrew name
+exec xargs "$@"

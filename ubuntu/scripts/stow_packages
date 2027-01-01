@@ -1,0 +1,56 @@
+#!/bin/bash
+# Link the shared dotfiles into $HOME. Anything already in the way is moved to
+# <path>.pre-dotfiles.<timestamp> rather than adopted or overwritten.
+
+set -euo pipefail
+shopt -s dotglob nullglob
+
+DOTFILES_DIR=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
+STAMP=$(date +%Y%m%d%H%M%S)
+
+back_up_conflict() {
+  local source=$1 target=$2
+  [ -e "$target" ] || [ -L "$target" ] || return 0
+  [ "$(readlink -f "$target")" = "$(readlink -f "$source")" ] && return 0
+  mv "$target" "$target.pre-dotfiles.$STAMP"
+  echo "CHANGED backed up $target to $target.pre-dotfiles.$STAMP"
+}
+
+# Directories that also hold files from elsewhere: link their contents, never the
+# directory itself
+MERGED_DIRS=(
+  .claude
+  .claude/skills
+  .clojure
+  .config
+  .oh-my-zsh
+  .oh-my-zsh/custom
+  .oh-my-zsh/custom/plugins
+  .oh-my-zsh/themes
+)
+
+stow_package() {
+  local dir=$1 package=$2 parent entry name linked=1
+  for parent in "" "${MERGED_DIRS[@]/%//}"; do
+    for entry in "$dir/$package/$parent"*; do
+      name=${entry#"$dir/$package/"}
+      [[ " ${MERGED_DIRS[*]} " == *" $name "* ]] && continue
+      case "$name" in .stow-local-ignore | .*_ubuntu) continue ;; esac
+      back_up_conflict "$entry" "$HOME/$name"
+      [ -L "$HOME/$name" ] || linked=0
+    done
+  done
+  [ "$linked" -eq 1 ] && return 0
+  stow -d "$dir" -t "$HOME" "$package"
+  echo "CHANGED stowed $package"
+}
+
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+  echo "oh-my-zsh must be installed in ~/.oh-my-zsh first" >&2
+  exit 1
+fi
+mkdir -p "$HOME/.config" "$HOME/.claude/skills" "$HOME/.clojure"
+
+for package in claude claude_superpowers clojure git mise nvimlazy ripgrep tmux zsh; do
+  stow_package "$DOTFILES_DIR/stow" "$package"
+done

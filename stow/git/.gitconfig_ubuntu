@@ -1,0 +1,6 @@
+# Included at the end of .gitconfig, and only linked into ~ on Ubuntu
+
+# The empty helper drops the macOS ones set there (keychain, Homebrew's gh)
+[credential]
+  helper =
+  helper = cache --timeout=21600

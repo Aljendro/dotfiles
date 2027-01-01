@@ -1,0 +1,4 @@
+#!/bin/sh
+# The shared .zshrc yanks with pbcopy. Output is dropped because this runs inside
+# the line editor, where an error (no X display) would garble the prompt.
+exec xclip -selection clipboard >/dev/null 2>&1
