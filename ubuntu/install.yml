@@ -249,13 +249,13 @@
       tags: mise_tools
 
     - name: Install the dependencies of the t CLI
-      ansible.builtin.command:
-        cmd: mise exec -- pnpm install --frozen-lockfile
+      ansible.builtin.shell:
+        cmd: |
+          [ node_modules/.package-lock.json -nt package-lock.json ] && exit 0
+          mise exec -- npm ci
         chdir: '{{ dotfiles_dir }}/cli'
-      environment:
-        CI: 'true'
       register: cli_result
-      changed_when: "'Packages: +' in cli_result.stdout"
+      changed_when: "'added' in cli_result.stdout"
       tags: mise_tools
 
     - name: Create ~/.local/bin

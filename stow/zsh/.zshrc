@@ -2,6 +2,7 @@
 [[ -f ~/.zshrc_vm_local ]] && source ~/.zshrc_vm_local
 
 source ~/.zsh/env.zsh
+source ~/.zsh/history.zsh
 source ~/.zsh/aliases.zsh
 source ~/.zsh/keys.zsh
 source ~/.zsh/prompt.zsh

@@ -1,10 +1,10 @@
 setopt PROMPT_SUBST
 autoload -U colors && colors
 
-ZSH_THEME_GIT_PROMPT_PREFIX="%{$FG[255]%}"
+ZSH_THEME_GIT_PROMPT_PREFIX="%F{255}"
 ZSH_THEME_GIT_PROMPT_SUFFIX="%{$reset_color%}"
-ZSH_THEME_GIT_PROMPT_DIRTY="%{$FG[202]%}✘"
-ZSH_THEME_GIT_PROMPT_CLEAN="%{$FG[040]%}✔"
+ZSH_THEME_GIT_PROMPT_DIRTY="%F{202}✘"
+ZSH_THEME_GIT_PROMPT_CLEAN="%F{040}✔"
 
 function git_prompt_info {
   local ref
