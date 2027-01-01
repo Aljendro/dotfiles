@@ -52,6 +52,9 @@
           ls /etc/apt/sources.list.d/git-core-* >/dev/null 2>&1 && exit 0
           add-apt-repository -y ppa:git-core/ppa && echo ADDED
       register: git_ppa
+      until: git_ppa.rc == 0
+      retries: 5
+      delay: 10
       changed_when: "'ADDED' in git_ppa.stdout"
       tags: packages
 
@@ -62,6 +65,9 @@
           ls /etc/apt/sources.list.d/jdxcode-* >/dev/null 2>&1 && exit 0
           add-apt-repository -y ppa:jdxcode/mise && echo ADDED
       register: mise_ppa
+      until: mise_ppa.rc == 0
+      retries: 5
+      delay: 10
       changed_when: "'ADDED' in mise_ppa.stdout"
       when: ansible_facts['architecture'] == 'x86_64'
       tags: packages
@@ -81,8 +87,12 @@
 
         - name: Download the mise repository key
           ansible.builtin.command:
-            cmd: curl -fsSL https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise-archive-keyring.asc
+            cmd: curl -fsSL --remove-on-error https://mise.jdx.dev/gpg-key.pub -o /etc/apt/keyrings/mise-archive-keyring.asc
             creates: /etc/apt/keyrings/mise-archive-keyring.asc
+          register: mise_key
+          until: mise_key.rc == 0
+          retries: 5
+          delay: 10
 
         - name: Add the mise repository
           ansible.builtin.copy:
