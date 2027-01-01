@@ -11,9 +11,6 @@
   vars:
     dotfiles_dir: '{{ playbook_dir | dirname }}'
     home: "{{ ansible_facts['env']['HOME'] }}"
-    # "latest" is the newest stable release; any upstream git tag also works
-    neovim_version: latest
-    tmux_version: latest
     # Node ignores the system CA store by default, which breaks npm behind a
     # TLS-inspecting proxy such as Zscaler
     npm_environment:
@@ -114,17 +111,7 @@
           - unzip
           - wget
           - zsh
-          # Building neovim and tmux
-          - autoconf
-          - automake
-          - bison
-          - build-essential
-          - cmake
-          - gettext
-          - libevent-dev
-          - libncurses-dev
-          - ninja-build
-          - pkg-config
+          - build-essential # nvim-treesitter compiles its parsers with cc
         state: latest
         update_cache: true
         lock_timeout: 300
@@ -141,22 +128,6 @@
       changed_when: "'GENERATED' in locale_result.stdout"
       tags: packages
 
-    # --- Built from source ----------------------------------------------------
-
-    - name: Build neovim and tmux from source
-      become: true
-      ansible.builtin.command:
-        argv:
-          - '{{ dotfiles_dir }}/ubuntu/scripts/build_from_source'
-          - '{{ item.name }}'
-          - '{{ item.version }}'
-      loop:
-        - { name: neovim, version: '{{ neovim_version }}' }
-        - { name: tmux, version: '{{ tmux_version }}' }
-      register: build_result
-      changed_when: "'INSTALLED' in build_result.stdout"
-      tags: source
-
     # --- Dotfiles -------------------------------------------------------------
 
     - name: Check out submodules (neovim config, zsh plugins, tmux theme)
@@ -166,14 +137,6 @@
       register: submodule_result
       changed_when: "'checked out' in submodule_result.stdout"
       tags: [submodules, stow]
-
-    - name: Install oh-my-zsh
-      ansible.builtin.git:
-        repo: https://github.com/ohmyzsh/ohmyzsh.git
-        dest: '{{ home }}/.oh-my-zsh'
-        version: master
-        depth: 1
-      tags: stow
 
     - name: Link dotfiles into the home directory
       ansible.builtin.command:
@@ -209,7 +172,6 @@
         force: false
       loop:
         - .zshrc_local
-        - .zshrc_vm_local
       tags: stow
 
     - name: Clone friendly-snippets

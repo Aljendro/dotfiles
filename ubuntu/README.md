@@ -25,33 +25,17 @@ upgrade everything. Existing dotfiles that are in the way are moved to
 
 | Source                   | Packages                                                                                                                                            |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Built from upstream tags | neovim, tmux                                                                                                                                        |
-| mise (latest releases)   | awscli, babashka, bat, clojure, delta, fd, fzf, gh, go, jq, lazygit, pnpm, ripgrep, rust, tree-sitter; node and java versions are set in the config |
+| mise (latest releases)   | acli, awscli, babashka, bat, clojure, delta, fd, fzf, gh, go, jq, lazygit, maven, mkcert, neovim, pnpm, ripgrep, rust, tmux, tree-sitter; node and java versions are set in the config |
 | npm (latest)             | neovim provider, claude-code, corepack                                                                                                              |
 | PPAs                     | git (git-core/ppa), mise (jdxcode/mise; on arm64, which the PPA lacks, the mise.jdx.dev apt repository)                                             |
-| Ubuntu archive           | zsh, stow, clangd, build dependencies and other base packages                                                                                       |
+| Ubuntu archive           | zsh, stow, clangd, build-essential and other base packages                                                                                          |
 
 Edit `stow/mise/.config/mise/config.toml` to change the mise tools.
 
-### Source builds
-
-`scripts/build_from_source` installs to `/opt/<tool>/<tag>` and links the active
-version into `/usr/local/bin`. It does nothing when that version is already built.
-
-```bash
-# Build a specific version
-ansible-playbook ubuntu/install.yml --tags source -e neovim_version=<tag>
-
-# Or directly
-sudo ubuntu/scripts/build_from_source neovim <tag>
-```
-
-Older versions are kept, so asking for one again only switches the link.
-
 ## Layout
 
-- `install.yml` - Ansible playbook. Tags: `packages`, `source`, `submodules`,
-  `stow`, `nvim`, `shell`, `mise_tools`, `scripts`
+- `install.yml` - Ansible playbook. Tags: `packages`, `submodules`, `stow`,
+  `nvim`, `shell`, `mise_tools`, `scripts`
 - `bin/` - Linux stand-ins for macOS commands: `pbcopy` (OSC 52) and `gxargs`
 - `scripts/` - Helpers used by the playbook
 
