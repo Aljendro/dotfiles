@@ -1,8 +1,6 @@
 export ZSH="$HOME/.oh-my-zsh"
-export NVM_DIR="$HOME/.nvm"
 export RIPGREP_CONFIG_PATH="$HOME/.ripgrep"
 export JAVA_HOME="/Library/Java/JavaVirtualMachines/openjdk.jdk/Contents/Home"
-export PNPM_HOME="$HOME/Library/pnpm"
 export TMPDIR="$HOME/tempfiles/"
 
 [[ -f ~/.zshrc_ubuntu ]] && source ~/.zshrc_ubuntu
@@ -12,7 +10,7 @@ source ~/.zshrc_local
 # VM specific variables
 source ~/.zshrc_vm_local
 
-export -U PATH="$DOTFILES_DIR/bin:$PNPM_HOME/bin:$NVM_DIR/versions/node/v24.24.0/bin:$HOME/.cargo/bin:/usr/local/go/bin:$PATH:$HOME/.local/bin"
+export -U PATH="$DOTFILES_DIR/bin:$PATH"
 
 export LANG=en_US.UTF-8
 export EDITOR=nvim
@@ -76,29 +74,6 @@ _fix_cursor() {
 
 precmd_functions+=(_fix_cursor)
 zle -N zle-keymap-select
-
-### Lazy load nvm
-lazy_load_nvm() {
-  unset -f node
-  unset -f npx
-  unset -f nvm
-  [ -s $NVM_DIR/nvm.sh ] && \. $NVM_DIR/nvm.sh --no-use
-}
-
-node() {
-  lazy_load_nvm
-  node $@
-}
-
-npx() {
-  lazy_load_nvm
-  npx $@
-}
-
-nvm() {
-  lazy_load_nvm
-  nvm $@
-}
 
 ### Toggle informational line
 toggle_env_line() {
