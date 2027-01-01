@@ -1,6 +1,5 @@
 case "$OSTYPE" in
 darwin*)
-  . "$HOME/.cargo/env"
   ;;
 
 linux*)
