@@ -14,6 +14,10 @@
     # "latest" is the newest stable release; any upstream git tag also works
     neovim_version: latest
     tmux_version: latest
+    # Node ignores the system CA store by default, which breaks npm behind a
+    # TLS-inspecting proxy such as Zscaler
+    npm_environment:
+      NODE_OPTIONS: --use-system-ca
 
   pre_tasks:
     - name: Check that this is Ubuntu 26.04 or later
@@ -237,12 +241,37 @@
       changed_when: "'CHANGED' in mise_result.stdout"
       tags: mise_tools
 
+    - name: Trust the Zscaler root in Java
+      ansible.builtin.shell:
+        executable: /bin/bash
+        cmd: |
+          set -euo pipefail
+          java_home=$(mise where java)
+          store="$java_home/lib/security/cacerts"
+          keytool=("$java_home/bin/keytool" -keystore "$store" -storepass changeit -alias zscaler-root)
+          "${keytool[@]}" -list >/dev/null 2>&1 && exit 0
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          awk -v dir="$dir" '/BEGIN CERTIFICATE/ { n++ } n { print > (dir "/" n ".pem") }' /etc/ssl/certs/ca-certificates.crt
+          for cert in "$dir"/*.pem; do
+            subject=$(openssl x509 -in "$cert" -noout -subject)
+            [[ $subject == *"CN=Zscaler Root CA"* ]] || continue
+            "${keytool[@]}" -importcert -noprompt -file "$cert"
+            echo CHANGED
+            break
+          done
+        chdir: '{{ home }}'
+      register: java_ca_result
+      changed_when: "'CHANGED' in java_ca_result.stdout"
+      tags: mise_tools
+
     - name: Install global npm packages
       ansible.builtin.shell:
         cmd: |
-          mise exec -- npm install -g neovim@latest @anthropic-ai/claude-code@latest corepack@latest
+          mise exec -- npm install -g --allow-scripts=@anthropic-ai/claude-code neovim@latest @anthropic-ai/claude-code@latest corepack@latest
           mise reshim
         chdir: '{{ home }}'
+      environment: '{{ npm_environment }}'
       register: npm_result
       changed_when: "'added' in npm_result.stdout"
       tags: mise_tools
@@ -253,6 +282,7 @@
           [ node_modules/.package-lock.json -nt package-lock.json ] && exit 0
           mise exec -- npm ci
         chdir: '{{ dotfiles_dir }}/cli'
+      environment: '{{ npm_environment }}'
       register: cli_result
       changed_when: "'added' in cli_result.stdout"
       tags: mise_tools

@@ -51,7 +51,7 @@ Older versions are kept, so asking for one again only switches the link.
 ## Layout
 
 - `install.yml` - Ansible playbook. Tags: `packages`, `source`, `submodules`,
-  `stow`, `nvim`, `shell`, `mise_tools`, `ssh`, `scripts`
+  `stow`, `nvim`, `shell`, `mise_tools`, `scripts`
 - `bin/` - Linux stand-ins for macOS commands: `pbcopy` (OSC 52) and `gxargs`
 - `scripts/` - Helpers used by the playbook
 
