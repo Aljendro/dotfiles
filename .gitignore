@@ -11,7 +11,6 @@ tags
 # Stow
 !stow/claude/*
 !stow/claude_superpowers/*
-stow/claude/.claude/settings.json
 stow/claude/.claude/skills/*/local.md
 !stow/clojure/.clojure
 stow/clojure/.clojure/.clj-kondo

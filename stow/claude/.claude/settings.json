@@ -1,0 +1,33 @@
+{
+  "model": "opus[1m]",
+  "enabledPlugins": {
+    "figma@claude-plugins-official": true
+  },
+  "alwaysThinkingEnabled": true,
+  "effortLevel": "high",
+  "editorMode": "vim",
+  "tui": "fullscreen",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "tmux_agent set done" }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "tmux_agent set working" }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "command": "tmux_agent set working" }] }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog",
+        "hooks": [{ "type": "command", "command": "tmux_agent set waiting" }]
+      }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "tmux_agent set done" }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "tmux_agent clear" }] }
+    ]
+  }
+}
