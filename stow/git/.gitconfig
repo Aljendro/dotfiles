@@ -38,10 +38,10 @@
   tool = nvimdiff
 [credential "https://github.com"]
 	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !gh auth git-credential
 # Only exists on Ubuntu, git skips it elsewhere. Keep last so it can override
 [include]
 	path = ~/.gitconfig_ubuntu
