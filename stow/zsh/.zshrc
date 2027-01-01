@@ -35,7 +35,6 @@ alias nz='nvim ~/.zshrc'
 alias ni='node --inspect-brk'
 alias sz='source ~/.zshrc'
 alias e='exit'
-# alias luamake=$HOME/.local/share/nvim/lsp_servers/sumneko_lua/lua-language-server/3rd/luamake/luamake
 
 ZSH_THEME="aljendro"
 SHOW_AWS_PROMPT=false
@@ -59,15 +58,6 @@ bindkey "^[OA" up-line-or-beginning-search
 bindkey "^[OB" down-line-or-beginning-search
 bindkey -M vicmd "k" up-line-or-beginning-search
 bindkey -M vicmd "j" down-line-or-beginning-search
-
-### Yank to the system clipboard
-vi-yank-xclip() {
-    zle vi-yank
-   echo "$CUTBUFFER" | pbcopy
-}
-
-zle -N vi-yank-xclip
-bindkey -M vicmd 'y' vi-yank-xclip
 
 ### Edit commands with neovim
 bindkey -M vicmd "^n" edit-command-line
