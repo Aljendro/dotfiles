@@ -5,6 +5,7 @@ export RIPGREP_CONFIG_PATH="$HOME/.ripgrep"
 
 case "$OSTYPE" in
 darwin*)
+  export DOTFILES_DIR=~/dotfiles
   export JAVA_HOME="/Library/Java/JavaVirtualMachines/openjdk.jdk/Contents/Home"
   export HOMEBREW_NO_ANALYTICS=1
   export PATH="$DOTFILES_DIR/bin:$PATH"
