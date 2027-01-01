@@ -1,4 +1,3 @@
-# Same settings oh-my-zsh used
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=50000
 SAVEHIST=10000

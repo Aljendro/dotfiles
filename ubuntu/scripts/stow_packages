@@ -23,10 +23,6 @@ MERGED_DIRS=(
   .claude/skills
   .clojure
   .config
-  .oh-my-zsh
-  .oh-my-zsh/custom
-  .oh-my-zsh/custom/plugins
-  .oh-my-zsh/themes
 )
 
 stow_package() {
@@ -45,10 +41,6 @@ stow_package() {
   echo "CHANGED stowed $package"
 }
 
-if [ ! -d "$HOME/.oh-my-zsh" ]; then
-  echo "oh-my-zsh must be installed in ~/.oh-my-zsh first" >&2
-  exit 1
-fi
 mkdir -p "$HOME/.config" "$HOME/.claude/skills" "$HOME/.clojure"
 
 for package in claude claude_superpowers clojure git mise nvimlazy ripgrep tmux zsh; do

@@ -1,5 +1,4 @@
 [[ -f ~/.zshrc_local ]] && source ~/.zshrc_local
-[[ -f ~/.zshrc_vm_local ]] && source ~/.zshrc_vm_local
 
 source ~/.zsh/env.zsh
 source ~/.zsh/history.zsh
