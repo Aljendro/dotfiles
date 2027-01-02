@@ -20,6 +20,9 @@
                       " " (js/JSON.stringify (str "rm -rf " (js/JSON.stringify (worktree/worktree-path branch))))
                       " 2>/dev/null || true")))
   (rsync-to! [_this]
-    (remotes-common/rsync-push! (vms/ssh-host remote-type remote-name) (worktree/worktree-path branch)))
+    (let [host    (vms/ssh-host remote-type remote-name)
+          wt-path (worktree/worktree-path branch)]
+      (-> (remotes-common/rsync-push! host wt-path)
+          (.then #(remotes-common/git-init! host wt-path)))))
   (rsync-from! [_this]
     (remotes-common/rsync-pull! (vms/ssh-host remote-type remote-name) (worktree/worktree-path branch))))
