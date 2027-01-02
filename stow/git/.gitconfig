@@ -7,16 +7,24 @@
 [user]
   name   = Alejandro Alvarado
   email  = alejandro.alvarado0650144@gmail.com
-  editor = nvim
 [init]
   defaultBranch = main
 [core]
+  editor = nvim
   excludesfile = ~/.gitignore_global
   pager = delta
 [push]
   default = current
 [pull]
   rebase = false
+[fetch]
+  prune = true
+[merge]
+  conflictStyle = zdiff3
+[rerere]
+  enabled = true
+[interactive]
+  diffFilter = delta --color-only
 [credential]
   helper = osxkeychain
 [delta]
@@ -36,6 +44,7 @@
   line-numbers-plus-style = 28
 [diff]
   tool = nvimdiff
+  algorithm = histogram
 [credential "https://github.com"]
 	helper = 
 	helper = !gh auth git-credential
