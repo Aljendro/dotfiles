@@ -15,6 +15,5 @@ intervention as possible.
 ## Development Installations
 
 - [Neovim](https://neovim.io/)
-- [Oh My Zsh](https://ohmyz.sh/)
 - [Tmux](https://github.com/tmux/tmux)
 - [Zsh](https://www.zsh.org/)
