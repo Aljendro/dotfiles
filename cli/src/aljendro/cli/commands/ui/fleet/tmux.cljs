@@ -2,6 +2,7 @@
   (:require
    [aljendro.cli.utils.shell :as shell]
    [aljendro.cli.commands.ui.fleet.state :as state]
+   [clojure.string :as str]
    ;
    ))
 
@@ -19,6 +20,23 @@
 (defn kill-window! [window-name]
   (shell/exec! (str "tmux kill-window -t " (state/tmux-session) ":" (js/JSON.stringify window-name)
                     " 2>/dev/null || true")))
+
+(def ^:private shell-commands #{"zsh" "bash" "sh" "fish"})
+
+(defn window-state
+  "Promise of :missing, :idle (every pane sits at a shell prompt) or :busy."
+  [window-name]
+  (-> (shell/exec! (str "tmux list-panes -s -t " (state/tmux-session)
+                        " -F '#{pane_current_command} #{window_name}'"))
+      (.then (fn [out]
+               (let [commands (->> (str/split-lines out)
+                                   (map #(str/split % #" " 2))
+                                   (filter #(= window-name (second %)))
+                                   (map first))]
+                 (cond
+                   (empty? commands)                 :missing
+                   (every? shell-commands commands) :idle
+                   :else                             :busy))))))
 
 ;; switch-client works inside tmux; fall back to attach for non-tmux terminals
 (defn switch-to-window! [window-name]

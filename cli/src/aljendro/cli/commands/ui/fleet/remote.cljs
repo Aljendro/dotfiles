@@ -75,6 +75,25 @@
         (.then #(state/log! (str "Deleted remote " id)))
         (.catch (fn [err] (state/set-error! (str "Delete failed: " err)))))))
 
+(defn- ensure-entered!
+  "Make sure the remote's window exists and, for a VM, is connected to it."
+  [{:keys [id remote-type status] :as remote}]
+  (-> (tmux/window-state id)
+      (.then (fn [window-state]
+               (cond
+                 ;; start-remote! is about to create the window itself
+                 (and (= window-state :missing) (= status :starting))
+                 (js/Promise.reject "remote is still starting")
+
+                 (= window-state :missing)
+                 (-> (tmux/new-window! id)
+                     (.then #(protocols-remote/enter! remote)))
+
+                 ;; Back at the local shell: the ssh connection ended
+                 (and (= window-state :idle) (not= remote-type :local))
+                 (protocols-remote/enter! remote))))))
+
 (defn attach-remote! [remote]
-  (-> (tmux/switch-to-window! (:id remote))
+  (-> (ensure-entered! remote)
+      (.then #(tmux/switch-to-window! (:id remote)))
       (.catch (fn [err] (state/set-error! (str "Attach failed: " err))))))
