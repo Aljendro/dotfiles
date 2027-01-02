@@ -8,6 +8,11 @@ alias ni='node --inspect-brk'
 alias sz='source ~/.zshrc'
 alias e='exit'
 
+# T CLI
+alias tv='t ui vm'
+alias tf='t ui fleet'
+alias te='t enter'
+
 # Directories
 case "$OSTYPE" in
 darwin*) alias ls='ls -G' ;;
