@@ -13,6 +13,7 @@ darwin*)
   ;;
 
 linux*)
+  skip_global_compinit=1  # completion.zsh runs compinit, so Ubuntu does not need to
   export DOTFILES_DIR="${${(%):-%x}:A:h:h:h}"
   export JAVA_HOME="$HOME/.local/share/mise/installs/java/latest"
   export PNPM_HOME="$HOME/.local/share/pnpm"

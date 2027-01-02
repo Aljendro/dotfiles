@@ -13,10 +13,15 @@ bindkey -M vicmd '/' history-incremental-search-forward
 
 bindkey "^[OA" up-line-or-beginning-search
 bindkey "^[OB" down-line-or-beginning-search
+bindkey "^[[A" up-line-or-beginning-search
+bindkey "^[[B" down-line-or-beginning-search
 bindkey -M vicmd "k" up-line-or-beginning-search
 bindkey -M vicmd "j" down-line-or-beginning-search
 
 bindkey -M vicmd "^n" edit-command-line
+
+bindkey "^?" backward-delete-char
+bindkey "^[[3~" delete-char
 
 zle-keymap-select() {
   case $KEYMAP in

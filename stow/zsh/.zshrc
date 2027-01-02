@@ -1,7 +1,9 @@
 [[ -f ~/.zshrc_local ]] && source ~/.zshrc_local
 
 source ~/.zsh/env.zsh
+source ~/.zsh/options.zsh
 source ~/.zsh/history.zsh
+source ~/.zsh/completion.zsh
 source ~/.zsh/aliases.zsh
 source ~/.zsh/keys.zsh
 source ~/.zsh/prompt.zsh
