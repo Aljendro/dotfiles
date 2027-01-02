@@ -9,6 +9,20 @@ function box_name {
     [ -f ~/.box-name ] && cat ~/.box-name || echo ${SHORT_HOST:-$HOST}
 }
 
+# Reads a profile's setting straight from the AWS config file, because the aws CLI
+# takes about 0.3s and this runs on every prompt
+function aws_config_value {
+  awk -v profile="$1" -v key="$2" '
+    /^[ \t]*\[/ {
+      gsub(/^[ \t]*\[[ \t]*(profile[ \t]+)?|[ \t]*\].*$/, "")
+      gsub(/"/, "")
+      in_profile = ($0 == profile)
+      next
+    }
+    in_profile && $0 ~ "^" key "[ \t]*=" { sub(/^[^=]*=[ \t]*/, ""); print; exit }
+  ' "${AWS_CONFIG_FILE:-$HOME/.aws/config}" 2>/dev/null
+}
+
 function tdtk_env_name {
   if [[ ! -z "$TDTK_ENV" ]]; then
     if [[ "$TDTK_ENV" = "prod" || "$TDTK_ENV" = "preprod" || "$TDTK_ENV" = "preprod2" ]]; then
@@ -17,7 +31,8 @@ function tdtk_env_name {
       THEME_PROFILE_NAME=$THEME_PROFILE_NONPROD_NAME
     fi
 
-    EXPIRATION_TIME=$(aws configure get expiration --profile $THEME_PROFILE_NAME)
+    # Written by `t mfa`
+    EXPIRATION_TIME=$(aws_config_value "$THEME_PROFILE_NAME" session_expiration)
     NOW=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
     if [[ "$EXPIRATION_TIME" > "$NOW" ]]; then
       IS_SIGNED_IN="%F{green}✔%F"
