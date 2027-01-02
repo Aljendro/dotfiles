@@ -1,6 +1,6 @@
 HISTFILE="$HOME/.zsh_history"
-HISTSIZE=50000
-SAVEHIST=10000
+HISTSIZE=60000  # larger than SAVEHIST, so hist_expire_dups_first has room to work
+SAVEHIST=50000
 
 setopt extended_history       # record timestamps
 setopt hist_expire_dups_first
