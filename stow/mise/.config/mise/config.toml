@@ -1,5 +1,12 @@
 # Tools that need to be newer than what Ubuntu packages.
-# Upgrade everything with: mise upgrade
+# Exact versions are pinned in mise.lock, so every machine gets the same ones.
+# Upgrade with: mise lock --global --bump && mise install
+# then commit mise.lock
+
+[settings]
+minimum_release_age = "7d" # skip releases that are too new to have been vetted
+lockfile = true
+lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 
 [tools]
 # Runtimes

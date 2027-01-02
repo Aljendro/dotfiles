@@ -1,5 +1,6 @@
 ---
-# Ubuntu installation playbook. Safe to re-run; re-running also upgrades.
+# Ubuntu installation playbook. Safe to re-run; re-running also upgrades, except
+# for mise tools, which stay at the versions in stow/mise/.config/mise/mise.lock.
 #
 #   ansible-playbook ubuntu/install.yml        (add -K if sudo needs a password)
 
@@ -15,6 +16,8 @@
     # TLS-inspecting proxy such as Zscaler
     npm_environment:
       NODE_OPTIONS: --use-system-ca
+      # Same as in .zshenv, which ansible does not read
+      NPM_CONFIG_MIN_RELEASE_AGE: '7'
 
   pre_tasks:
     - name: Check that this is Ubuntu 26.04 or later
@@ -165,7 +168,22 @@
         - git/.gitconfig_ubuntu
       tags: stow
 
-    # The shared .zshrc points TMPDIR here
+    # stow/pnpm has the macOS path; pnpm reads the same file from here on Linux
+    - name: Create ~/.config/pnpm
+      ansible.builtin.file:
+        path: '{{ home }}/.config/pnpm'
+        state: directory
+        mode: '0755'
+      tags: stow
+
+    - name: Link the pnpm config
+      ansible.builtin.file:
+        src: '{{ dotfiles_dir }}/stow/pnpm/Library/Preferences/pnpm/config.yaml'
+        dest: '{{ home }}/.config/pnpm/config.yaml'
+        state: link
+      tags: stow
+
+    # The shared .zshenv points TMPDIR here
     - name: Create ~/tempfiles
       ansible.builtin.file:
         path: '{{ home }}/tempfiles'
@@ -200,13 +218,12 @@
 
     # --- Tools managed by mise (stow/mise) ------------------------------------
 
-    - name: Install and upgrade mise tools
+    - name: Install the mise tools pinned in mise.lock
       ansible.builtin.shell:
         cmd: |
           set -e
           before=$(mise ls --installed)
           mise install --yes
-          mise upgrade --yes
           [ "$before" = "$(mise ls --installed)" ] || echo CHANGED
         chdir: '{{ home }}'
       register: mise_result

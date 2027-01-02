@@ -1,0 +1,2 @@
+# Only install packages published at least 7 days ago (in minutes)
+minimumReleaseAge: 10080

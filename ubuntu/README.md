@@ -18,19 +18,23 @@ LC_ALL=C.UTF-8 ansible-playbook ubuntu/install.yml   # add -K if sudo needs a pa
 VMs created with `t ui vm` (Lima or DigitalOcean) run all of this on their own.
 
 Log out and back in afterwards to land in zsh. Re-run the playbook at any time to
-upgrade everything. Existing dotfiles that are in the way are moved to
+upgrade everything except the mise tools, which are pinned (see below). Existing dotfiles that are in the way are moved to
 `<path>.pre-dotfiles.<timestamp>`.
 
 ## Where packages come from
 
 | Source                   | Packages                                                                                                                                            |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| mise (latest releases)   | acli, awscli, babashka, bat, clojure, delta, fd, fzf, gh, go, jq, lazygit, maven, mkcert, neovim, pnpm, ripgrep, rust, tmux, tree-sitter; node and java versions are set in the config |
-| npm (latest)             | neovim provider, claude-code, corepack                                                                                                              |
+| mise (pinned releases)   | acli, awscli, babashka, bat, clojure, delta, fd, fzf, gh, go, jq, lazygit, maven, mkcert, neovim, pnpm, ripgrep, rust, tmux, tree-sitter; node and java versions are set in the config |
+| npm (7+ days old)        | neovim provider, claude-code, corepack                                                                                                              |
 | PPAs                     | git (git-core/ppa), mise (jdxcode/mise; on arm64, which the PPA lacks, the mise.jdx.dev apt repository)                                             |
 | Ubuntu archive           | zsh, stow, clangd, build-essential and other base packages                                                                                          |
 
-Edit `stow/mise/.config/mise/config.toml` to change the mise tools.
+Edit `stow/mise/.config/mise/config.toml` to change the mise tools. Their exact
+versions are pinned in `mise.lock` next to it. To upgrade them, run
+`mise lock --global --bump && mise install` and commit the lockfile.
+
+mise, npm and pnpm only install releases that are at least 7 days old.
 
 ## Layout
 
@@ -40,13 +44,14 @@ Edit `stow/mise/.config/mise/config.toml` to change the mise tools.
 - `scripts/` - Helpers used by the playbook
 
 All config is linked from the top-level `stow/`, so a change there applies to macOS
-and Ubuntu. Three files there handle the differences:
+and Ubuntu. These files handle the differences:
 
 - `stow/zsh/.zshenv` has a branch per system; the Ubuntu one sets `PATH` and
   `DOTFILES_DIR`
-- `stow/git/.gitconfig_ubuntu` sets the git credential helper
-
-Stow ignores the last two (see `.stow-local-ignore`). Only `install.yml` links them,
-and `.zshrc` and `.gitconfig` load them when they exist.
+- `stow/git/.gitconfig_ubuntu` sets the git credential helper. Stow ignores it (see
+  `.stow-local-ignore`); only `install.yml` links it, and `.gitconfig` loads it
+  when it exists
+- `stow/pnpm` has the macOS path; `install.yml` links its `config.yaml` to
+  `~/.config/pnpm`
 
 Put machine-specific settings in `~/.zshrc_local`.

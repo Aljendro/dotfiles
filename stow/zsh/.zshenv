@@ -2,6 +2,9 @@ export LANG=en_US.UTF-8
 export EDITOR=nvim
 export TMPDIR="$HOME/tempfiles/"
 export RIPGREP_CONFIG_PATH="$HOME/.ripgrep"
+# Only install npm packages published at least 7 days ago. Set here because npm
+# login writes tokens to ~/.npmrc, so that file should not be linked to this repo
+export NPM_CONFIG_MIN_RELEASE_AGE=7
 
 case "$OSTYPE" in
 darwin*)
