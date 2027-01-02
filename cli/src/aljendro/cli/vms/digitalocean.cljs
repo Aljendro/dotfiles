@@ -42,12 +42,14 @@
                                                       "cloud-init status --wait; command -v ansible-playbook")
                                   " && doctl compute droplet-action reboot " @droplet-id " --wait")
                              {:retries  1
-                              :delay-ms 1000})))))
+                              :delay-ms 1000}))
+        (.then #(shell/exec! "sleep 15")))))
 
 (defn provision! [vm-name]
   (-> (shell/exec! (str "ssh " vm-name " " common/dotfiles-install-command-str))
       (.then #(shell/exec! (str "doctl compute droplet get " vm-name " --format ID --no-header")))
-      (.then #(shell/exec! (str "doctl compute droplet-action reboot " (.trim %) " --wait")))))
+      (.then #(shell/exec! (str "doctl compute droplet-action reboot " (.trim %) " --wait")))
+      (.then #(shell/exec! "sleep 15"))))
 
 (defn delete! [vm-name]
   (-> (shell/exec! (str "doctl compute droplet delete " (js/JSON.stringify vm-name) " --force"))
