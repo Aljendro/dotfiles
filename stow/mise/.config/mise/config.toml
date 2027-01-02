@@ -4,7 +4,7 @@
 # then commit mise.lock
 
 [settings]
-minimum_release_age = "7d" # skip releases that are too new to have been vetted
+minimum_release_age = "7d"                                       # skip releases that are too new to have been vetted
 lockfile = true
 lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 
